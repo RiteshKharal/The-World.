@@ -1,69 +1,383 @@
+"use client";
+
 import Image from "next/image";
+import Future from "./slides/future";
+import Intro from "./slides/Intro";
+import Life from "./slides/life";
+import TheConnectedWorld from "./slides/TheConnectedWorld";
+import TheEarth from "./slides/TheEarth";
+import TheNumbers from "./slides/TheNumbers";
+import ThePlanet from "./slides/ThePlanet";
+import TheStory from "./slides/TheStory";
+import React, { useEffect, useRef, useState } from "react";
+import Earth from "./components/Earth";
+import Separator from "./components/separator";
+import AdvancedEarth, {
+	gases,
+	Levels,
+	today,
+} from "./components/EarthWithGases";
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+	const slides = [
+		Intro,
+		ThePlanet,
+		Life,
+		TheStory,
+		TheEarth,
+		TheNumbers,
+		Future,
+	];
+
+	// -------------------------------------------------
+	// CHAPTER TWO
+	// -------------------------------------------------
+
+	const OxygenInputRef = useRef<HTMLInputElement>(null);
+	const NitrogenInputRef = useRef<HTMLInputElement>(null);
+	const LandInputRef = useRef<HTMLInputElement>(null);
+	const WaterInputRef = useRef<HTMLInputElement>(null);
+	const [GuessSubmitted, setGuessSubmitted] = useState<boolean>(false);
+	const [GuessComment, setGuessComment] = useState<string>("");
+
+	function GuessReply() {
+		const Guesses: {
+			original: number;
+			InputRef: React.RefObject<HTMLInputElement | null>;
+		}[] = [
+			{ original: 21, InputRef: OxygenInputRef },
+			{ original: 78, InputRef: NitrogenInputRef },
+			{ original: 29, InputRef: LandInputRef },
+			{ original: 71, InputRef: WaterInputRef },
+		];
+		let TotalCorrect = 0;
+
+		Guesses.map((g, i) => {
+			const InputRef = g.InputRef;
+			const original = g.original;
+			if (!InputRef?.current) return;
+			const guess = Number(InputRef.current.value);
+			const difference = Math.sqrt((guess - original) ** 2);
+
+			if (difference == 0) TotalCorrect += 1;
+			InputRef.current.value = `${original}`;
+			InputRef.current.disabled = true;
+		});
+
+		setGuessComment(`You guessed ${TotalCorrect} correctly!`);
+	}
+
+	useEffect(() => {
+		if (GuessSubmitted) {
+			// eslint-disable-next-line react-hooks/set-state-in-effect
+			GuessReply();
+		}
+	}, [GuessSubmitted]);
+
+	// ----------------------------------------------
+	// CHAPTER 3
+	// ----------------------------------------------
+
+	const [changes, setChanges] = useState<{
+		Temp_Change: string;
+		effects: (string | false)[];
+	}>();
+	const [levels, setLevels] = useState<Levels>(today);
+	const [GasChanges, setGasChanges] = useState([]);
+
+	return (
+		<div className="flex flex-col flex-1 bg-zinc-50 font-sans">
+			<main className="font-custom text-center items-center flex flex-col bg-amber-100 p-12 min-h-svh text-black space-y-5">
+				<header></header>
+
+				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
+					{" "}
+					<h1 className="text-3xl font-bold">The world.</h1>{" "}
+					<div className="flex w-full  items-center justify-center">
+						{/* <Earth
+							size={400}
+							ocean="#329BE5"
+							land="#18ff19"
+							highlight="#B5ED70"
+						/> */}
+
+						<Image
+							src={"/Earth_Western_Hemisphere_transparent_background.png"}
+							width={400}
+							height={400}
+							alt="TheEarth"
+						/>
+					</div>
+					<div className="text-xl font-medium">
+						When we say &quot;the world&quot;, we mean Earth and everything on
+						it. It is the home of every person who has ever lived, and the only
+						planet known to hold life. This is its story, told through one beam
+						of sunlight.
+					</div>
+				</section>
+
+				<Separator />
+
+				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
+					<h1 className="text-3xl font-bold">Chapter 1: A point of light.</h1>
+
+					<div className="flex w-full  items-center justify-center">
+						{/* <Earth
+							size={400}
+							ocean="#329BE5"
+							land="#18ff19"
+							highlight="#B5ED70"
+						/> */}
+
+						<Image
+							src={"/Solar_System_graphic_by_NASA_(wide).png"}
+							width={600}
+							height={400}
+							alt="TheEarth"
+						/>
+					</div>
+
+					<div className="text-xl font-medium">
+						Deep inside the Sun, a packet of energy begins its escape. It takes
+						tens of thousands of years to reach the surface, then 8 minutes to
+						cross space to a small blue planet. Earth&apos;s equator is about 42
+						km wider than its poles.
+					</div>
+				</section>
+
+				<Separator />
+
+				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh] transition duration-200">
+					<h1 className="text-3xl font-bold">Chapter 2: The Living Planet. </h1>
+
+					<section className="flex w-full  items-center justify-center flex-row ">
+						<div className="mr-25 text-xl flex flex-col gap-6">
+							<span className="mb-10">
+								Let&apos;s play a game! Guess the amount of each of these
+								present in this world
+							</span>
+
+							<div className="flex flex-row gap-3 items-center">
+								Oxygen:{" "}
+								<input
+									type="number"
+									className="w-16 h-7 bg-white border-amber-900 border rounded-sm p-2"
+									ref={OxygenInputRef}
+								/>
+								%
+							</div>
+
+							<div className="flex flex-row gap-3 items-center">
+								Nitrogen:{" "}
+								<input
+									type="number"
+									className="w-16 h-7 bg-white border-amber-900 border rounded-sm p-2"
+									ref={NitrogenInputRef}
+								/>
+								%
+							</div>
+
+							<div className="flex flex-row gap-3 items-center">
+								Land:{" "}
+								<input
+									type="number"
+									className="w-16 h-7 bg-white border-amber-900 border rounded-sm p-2"
+									ref={LandInputRef}
+								/>
+								%
+							</div>
+
+							<div className="flex flex-row gap-3 items-center">
+								Water:{" "}
+								<input
+									type="number"
+									className="w-16 h-7 bg-white border-amber-900 border rounded-sm p-2"
+									ref={WaterInputRef}
+								/>
+								%
+							</div>
+
+							<span className="text-sm text-red-500 h-5">{GuessComment}</span>
+							<button
+								className="w-23 rounded-xl h-13 bg-blue-500 p-2 text-white font-bold text border-3 border-amber-950 mt-5 cursor-pointer"
+								onClick={() => {
+									setGuessSubmitted(true);
+								}}
+							>
+								Guess
+							</button>
+						</div>
+
+						<Earth
+							size={400}
+							ocean="#329BE5"
+							land="#18ff19"
+							highlight="#B5ED70"
+						/>
+
+						{/* <Image
+							src={"/Solar_System_graphic_by_NASA_(wide).png"}
+							width={600}
+							height={400}
+							alt="TheEarth"
+						/> */}
+					</section>
+
+					<div className="text-xl font-medium">
+						{GuessSubmitted
+							? `The light lands on the ocean, which covers 71% of Earth's
+						surface and reaches nearly 11 km deep at Challenger Deep. Over 80%
+						of the seafloor is still unmapped in detail. Above it is air that is
+						78% nitrogen and 21% oxygen, and below it, plates move 2-5 cm a
+						year.`
+							: `The light lands on the ocean, which covers __% of Earth's
+						surface and reaches nearly 11 km deep at Challenger Deep. Over 80%
+						of the seafloor is still unmapped in detail. Above it is air that is
+						__% nitrogen and __% oxygen, and below it, plates move 2-5 cm a
+						year.`}
+					</div>
+				</section>
+
+				<Separator />
+
+				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
+					<h1 className="text-3xl font-bold">Chapter 3: The Spark of Life.</h1>
+
+					<div className="flex w-full  items-center justify-center">
+						<div>
+							{gases.map((gas) => (
+								<label key={gas.key} style={{ width: "100%", fontSize: 14 }}>
+									{gas.label}: {levels[gas.key]} {gas.unit}
+									<input
+										type="range"
+										min={gas.min}
+										max={gas.max}
+										step={gas.step}
+										value={levels[gas.key]}
+										onChange={(event) =>
+											setLevels({
+												...levels,
+												[gas.key]: Number(event.target.value),
+											})
+										}
+										// defaultValue={gas.base}
+										style={{ width: "100%" }}
+									/>
+								</label>
+							))}
+						</div>
+
+						<AdvancedEarth
+							size={400}
+							ocean="#329BE5"
+							land="#18ff19"
+							highlight="#B5ED70"
+							OnChange={(c) => {
+								setChanges(c);
+							}}
+							GASCHANGE={levels}
+						/>
+
+						{/* <Image
+							src={"/Solar_System_graphic_by_NASA_(wide).png"}
+							width={600}
+							height={400}
+							alt="TheEarth"
+						/> */}
+					</div>
+
+					<div className="text-xl font-medium">
+						Earth formed about 4.5 billion years ago. The earliest evidence of
+						life is at least 3.5 billion years old. About 2.4 billion years ago,
+						life filled the air with oxygen and reshaped the planet.
+					</div>
+				</section>
+
+				<Separator />
+
+				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
+					<h1 className="text-3xl font-bold">Chapter 4: The Human Story</h1>
+
+					<div className="flex w-full  items-center justify-center">
+						<Earth
+							size={400}
+							ocean="#329BE5"
+							land="#18ff19"
+							highlight="#B5ED70"
+						/>
+
+						{/* <Image
+							src={"/Solar_System_graphic_by_NASA_(wide).png"}
+							width={600}
+							height={400}
+							alt="TheEarth"
+						/> */}
+					</div>
+
+					<div className="text-xl font-medium">
+						About 300,000 years ago, Homo sapiens looked up at the same light.
+						Farming began about 12,000 years ago, and writing about 5,000 years
+						ago. Cleopatra lived closer in time to the Moon landing than to the
+						building of the Great Pyramid.
+					</div>
+				</section>
+
+				<Separator />
+
+				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
+					<h1 className="text-3xl font-bold">Chapter 5: A Connected Planet</h1>
+
+					<div className="flex w-full  items-center justify-center">
+						<Earth
+							size={400}
+							ocean="#329BE5"
+							land="#18ff19"
+							highlight="#B5ED70"
+						/>
+
+						{/* <Image
+							src={"/Solar_System_graphic_by_NASA_(wide).png"}
+							width={600}
+							height={400}
+							alt="TheEarth"
+						/> */}
+					</div>
+
+					<div className="text-xl font-medium">
+						The light now falls on about 195 countries and about 7,000
+						languages. Over half of all people live in cities. Over 95% of
+						international internet data travels through undersea cables.
+					</div>
+				</section>
+
+				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
+					<h1 className="text-3xl font-bold">
+						Chapter 6: The connected world.
+					</h1>
+
+					<div className="flex w-full  items-center justify-center">
+						<Earth
+							size={400}
+							ocean="#329BE5"
+							land="#18ff19"
+							highlight="#B5ED70"
+						/>
+
+						{/* <Image
+							src={"/Solar_System_graphic_by_NASA_(wide).png"}
+							width={600}
+							height={400}
+							alt="TheEarth"
+						/> */}
+					</div>
+
+					<div className="text-xl font-medium">
+						Population reached 1 billion around 1804 and 8 billion in 2022. The
+						most recent billion took only about 11 years. Roughly 7% of all
+						humans who ever lived are alive today.
+					</div>
+				</section>
+			</main>
+		</div>
+	);
 }
