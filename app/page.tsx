@@ -17,6 +17,8 @@ import AdvancedEarth, {
 	Levels,
 	today,
 } from "./components/EarthWithGases";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import CableMap from "./components/WorldCableMap";
 
 export default function Home() {
 	const slides = [
@@ -83,15 +85,21 @@ export default function Home() {
 		effects: (string | false)[];
 	}>();
 	const [levels, setLevels] = useState<Levels>(today);
-	const [GasChanges, setGasChanges] = useState([]);
+	// const [GasChanges, setGasChanges] = useState([]);
+
+	// ----------------------------------------------
+	// CHAPTER 4
+	// ----------------------------------------------
+
+	const [VideoTime, setVideoTime] = useState(5);
+	const VideoPlayRef = useRef<HTMLVideoElement>(null);
 
 	return (
 		<div className="flex flex-col flex-1 bg-zinc-50 font-sans">
 			<main className="font-custom text-center items-center flex flex-col bg-amber-100 p-12 min-h-svh text-black space-y-5">
 				<header></header>
 
-				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
-					{" "}
+				<section className="flex flex-col gap-16 text-start w-210 justify-between min-h-[89svh]">
 					<h1 className="text-3xl font-bold">The world.</h1>{" "}
 					<div className="flex w-full  items-center justify-center">
 						{/* <Earth
@@ -101,11 +109,18 @@ export default function Home() {
 							highlight="#B5ED70"
 						/> */}
 
-						<Image
+						{/* <Image
 							src={"/Earth_Western_Hemisphere_transparent_background.png"}
 							width={400}
 							height={400}
 							alt="TheEarth"
+						/> */}
+
+						<Image
+							src="/Rotating_earth_animated_transparent.gif"
+							alt="Rotation of earth"
+							height={352}
+							width={352}
 						/>
 					</div>
 					<div className="text-xl font-medium">
@@ -118,7 +133,7 @@ export default function Home() {
 
 				<Separator />
 
-				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
+				<section className="flex flex-col gap-16 text-start w-210 justify-between min-h-[89svh]">
 					<h1 className="text-3xl font-bold">Chapter 1: A point of light.</h1>
 
 					<div className="flex w-full  items-center justify-center">
@@ -147,7 +162,7 @@ export default function Home() {
 
 				<Separator />
 
-				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh] transition duration-200">
+				<section className="flex flex-col gap-16 text-start w-210 justify-between min-h-[89svh] transition duration-200">
 					<h1 className="text-3xl font-bold">Chapter 2: The Living Planet. </h1>
 
 					<section className="flex w-full  items-center justify-center flex-row ">
@@ -240,31 +255,50 @@ export default function Home() {
 
 				<Separator />
 
-				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
+				<section className="flex flex-col gap-16 text-start w-210 justify-between min-h-[89svh]">
 					<h1 className="text-3xl font-bold">Chapter 3: The Spark of Life.</h1>
 
-					<div className="flex w-full  items-center justify-center">
-						<div>
-							{gases.map((gas) => (
-								<label key={gas.key} style={{ width: "100%", fontSize: 14 }}>
-									{gas.label}: {levels[gas.key]} {gas.unit}
-									<input
-										type="range"
-										min={gas.min}
-										max={gas.max}
-										step={gas.step}
-										value={levels[gas.key]}
-										onChange={(event) =>
-											setLevels({
-												...levels,
-												[gas.key]: Number(event.target.value),
-											})
-										}
-										// defaultValue={gas.base}
-										style={{ width: "100%" }}
-									/>
-								</label>
-							))}
+					<div className="flex w-full  items-center justify-between">
+						<div className="flex flex-col gap-3">
+							<div className="flex flex-col gap-3">
+								{gases.map((gas) => (
+									<label
+										key={gas.key}
+										style={{ width: "100%", fontSize: 14 }}
+										className=""
+									>
+										{gas.label}: {levels[gas.key]} {gas.unit}
+										<input
+											type="range"
+											min={gas.min}
+											max={gas.max}
+											step={gas.step}
+											value={levels[gas.key]}
+											onChange={(event) => {
+												const n = {
+													...levels,
+													[gas.key]: Number(event.target.value),
+												};
+												setLevels((p) => (n === p ? p : n));
+											}}
+											defaultValue={gas.base}
+											style={{ width: "100%" }}
+										/>
+									</label>
+								))}
+							</div>
+
+							<div
+								aria-live="polite"
+								style={{ fontSize: 14, textAlign: "center" }}
+								className="h-full flex-1 mt-3 min-h-15"
+							>
+								{/* <strong>Temperature change: {changes?.Temp_Change}</strong> */}
+								{changes &&
+									changes.effects.map((effect) => (
+										<div key={String(effect)}>{effect}</div>
+									))}
+							</div>
 						</div>
 
 						<AdvancedEarth
@@ -295,23 +329,62 @@ export default function Home() {
 
 				<Separator />
 
-				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
+				<section className="flex flex-col gap-16 text-start w-210 justify-between min-h-[89svh]">
 					<h1 className="text-3xl font-bold">Chapter 4: The Human Story</h1>
 
 					<div className="flex w-full  items-center justify-center">
-						<Earth
+						{/* <Earth
 							size={400}
 							ocean="#329BE5"
 							land="#18ff19"
 							highlight="#B5ED70"
+						/> */}
+
+						<button
+							className="cursor-pointer hover:scale-105 transition-all duration-200"
+							type="button"
+							onClick={() => {
+								if (
+									VideoPlayRef.current &&
+									VideoPlayRef.current.duration &&
+									VideoPlayRef.current.currentTime > 2
+								) {
+									VideoPlayRef.current.currentTime -= 1;
+								}
+							}}
+						>
+							<ChevronLeft size={100} />
+						</button>
+
+						<video
+							src="/HUMAN_EVO_FINAL.mp4"
+							// autoPlay
+
+							muted
+							loop
+							playsInline
+							controls={false}
+							// onLoadedMetadata={(e) => {
+							// 	e.currentTarget.currentTime =
+							// 		(VideoTime / 100) * e.currentTarget.duration;
+							// }}
+							ref={VideoPlayRef}
+							preload="auto"
+							className="scale-90 transition-all duration-75"
 						/>
 
-						{/* <Image
-							src={"/Solar_System_graphic_by_NASA_(wide).png"}
-							width={600}
-							height={400}
-							alt="TheEarth"
-						/> */}
+						<button
+							className="cursor-pointer hover:scale-105 transition-all duration-200"
+							type="button"
+							onClick={() => {
+								const vid = VideoPlayRef.current;
+								if (vid && vid.duration && vid.currentTime < vid.duration - 2) {
+									vid.currentTime += 1;
+								}
+							}}
+						>
+							<ChevronRight size={100} />
+						</button>
 					</div>
 
 					<div className="text-xl font-medium">
@@ -324,16 +397,18 @@ export default function Home() {
 
 				<Separator />
 
-				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
+				<section className="flex flex-col gap-16 text-start w-210 justify-between min-h-[89svh]">
 					<h1 className="text-3xl font-bold">Chapter 5: A Connected Planet</h1>
 
 					<div className="flex w-full  items-center justify-center">
-						<Earth
+						{/* <Earth
 							size={400}
 							ocean="#329BE5"
 							land="#18ff19"
 							highlight="#B5ED70"
-						/>
+						/> */}
+
+						<CableMap />
 
 						{/* <Image
 							src={"/Solar_System_graphic_by_NASA_(wide).png"}
@@ -350,18 +425,18 @@ export default function Home() {
 					</div>
 				</section>
 
-				<section className="flex flex-col gap-16 text-start w-210 justify-between h-[89svh]">
-					<h1 className="text-3xl font-bold">
-						Chapter 6: The connected world.
-					</h1>
+				<Separator />
+
+				<section className="flex flex-col gap-16 text-start w-210 justify-between min-h-[89svh]">
+					<h1 className="text-3xl font-bold">Chapter 6: What Comes Next</h1>
 
 					<div className="flex w-full  items-center justify-center">
-						<Earth
+						{/* <Earth
 							size={400}
 							ocean="#329BE5"
 							land="#18ff19"
 							highlight="#B5ED70"
-						/>
+						/> */}
 
 						{/* <Image
 							src={"/Solar_System_graphic_by_NASA_(wide).png"}
@@ -372,9 +447,25 @@ export default function Home() {
 					</div>
 
 					<div className="text-xl font-medium">
-						Population reached 1 billion around 1804 and 8 billion in 2022. The
-						most recent billion took only about 11 years. Roughly 7% of all
-						humans who ever lived are alive today.
+						The sunbeam is still arriving. It is the same Sun that warmed the
+						first oceans 4.5 billion years ago, fed the first life, and lit the
+						fires of our ancestors 300,000 years ago. <br />
+						<br />
+						Today its light falls on 8 billion people. The most recent billion
+						took only about 11 years to add. In a few centuries, one species has
+						grown into a force that shapes the whole planet. Earth has warmed by
+						more than 1 °C since pre-industrial times. <br />
+						<br />
+						The air, the oceans, and the forests that people depend on are the
+						ones life spent billions of years building. They are the only ones
+						we have, because Earth is the only planet known to hold life. <br />
+						<br />
+						But the same species that learned to farm, write, and connect the
+						world can now see the whole system at once. What happens next
+						depends on the choices made about energy, food, and nature. <br />
+						<br />
+						The light will keep arriving. One Sun, one planet, one connected
+						world. What it finds here is up to us.
 					</div>
 				</section>
 			</main>

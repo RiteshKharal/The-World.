@@ -1,4 +1,16 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Introduction
+
+"The world" is a project made by me for the hack club program "explorables". This project simply explains, with interactivity, about the basic and random things of this world.
+
+Parts of this project are classified as Chapters.
+
+## Credits(Medias)
+
+https://commons.wikimedia.org/wiki/File%3ARotating_earth_animated_transparent.gif
+
+https://www.youtube.com/watch?v=7GFpZzywyrk
+
+https://www.submarinecablemap.com/
 
 ## Getting Started
 

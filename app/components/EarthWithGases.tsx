@@ -189,7 +189,7 @@ export default function AdvancedEarth({
 		if (!OnChange) return;
 
 		const AllChanges = {
-			Temp_Change: `${change > 0 ? "+" : ""} {change.toFixed(1)} °C`,
+			Temp_Change: `${change > 0 ? "+" : ""} ${change.toFixed(1)} °C`,
 			effects: effects,
 		};
 
@@ -328,7 +328,11 @@ export default function AdvancedEarth({
 			))} 
              */}
 
-			<button type="button" onClick={() => setLevels(today)}>
+			<button
+				type="button"
+				className="cursor-pointer"
+				onClick={() => setLevels(today)}
+			>
 				Reset to today
 			</button>
 
@@ -337,9 +341,9 @@ export default function AdvancedEarth({
 					Temperature change: {change > 0 ? "+" : ""}
 					{change.toFixed(1)} °C
 				</strong>
-				{effects.map((effect) => (
+				{/* {effects.map((effect) => (
 					<div key={String(effect)}>{effect}</div>
-				))}
+				))} */}
 			</div>
 		</div>
 	);
